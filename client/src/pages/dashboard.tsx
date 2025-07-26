@@ -5,6 +5,7 @@ import { UploadSection } from "@/components/upload-section";
 import { DocumentCard } from "@/components/document-card";
 import { UploadModal } from "@/components/upload-modal";
 import { DocumentPreviewModal } from "@/components/document-preview-modal";
+import { AskAIModal } from "@/components/ask-ai-modal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,6 +22,7 @@ export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isAskAIModalOpen, setIsAskAIModalOpen] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState("date");
@@ -94,12 +96,13 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
       {/* Top Navigation */}
       <TopNavigation
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onUploadClick={() => setIsUploadModalOpen(true)}
+        onAskAIClick={() => setIsAskAIModalOpen(true)}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         selectedCategory={selectedCategory}
@@ -223,7 +226,7 @@ export default function Dashboard() {
                 {!selectedCategory && (
                   <Button 
                     onClick={() => setIsUploadModalOpen(true)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    className="bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-100 dark:hover:bg-neutral-200 text-white dark:text-neutral-900"
                   >
                     Upload Document
                   </Button>
@@ -262,6 +265,11 @@ export default function Dashboard() {
         document={selectedDocument}
         isOpen={!!selectedDocument}
         onClose={() => setSelectedDocument(null)}
+      />
+
+      <AskAIModal
+        open={isAskAIModalOpen}
+        onOpenChange={setIsAskAIModalOpen}
       />
     </div>
   );

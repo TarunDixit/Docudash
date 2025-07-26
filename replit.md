@@ -7,6 +7,8 @@ This is a full-stack document management application built with React frontend, 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Design preference: Sleek monochrome/grayscale color scheme instead of colorful UI.
+AI Integration: "Ask AI" feature for future document intelligence capabilities.
 
 ## System Architecture
 
@@ -49,10 +51,11 @@ Preferred communication style: Simple, everyday language.
 
 ### Frontend Components
 - **Dashboard**: Main interface with document grid/list view, search, and filtering
-- **Sidebar**: Navigation with category filters and document statistics
+- **Top Navigation**: Horizontal navigation with search, upload, and "Ask AI" buttons
 - **Upload Modal**: Document upload form with drag-and-drop support
 - **Document Cards**: Display document information with actions
 - **Preview Modal**: Document details and download functionality
+- **Ask AI Modal**: Coming soon modal showcasing future AI capabilities
 
 ### File Upload System
 - **Supported Types**: PDF, DOC, DOCX, TXT files
