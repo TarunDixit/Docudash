@@ -1,5 +1,6 @@
-import { type Document, type InsertDocument } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { documents, type Document, type InsertDocument } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, ilike, or, and } from "drizzle-orm";
 
 export interface IStorage {
   getDocument(id: string): Promise<Document | undefined>;
@@ -20,77 +21,73 @@ export interface IStorage {
   }>;
 }
 
-export class MemStorage implements IStorage {
-  private documents: Map<string, Document>;
-
-  constructor() {
-    this.documents = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getDocument(id: string): Promise<Document | undefined> {
-    return this.documents.get(id);
+    const [document] = await db.select().from(documents).where(eq(documents.id, id));
+    return document || undefined;
   }
 
   async getDocuments(): Promise<Document[]> {
-    return Array.from(this.documents.values())
-      .sort((a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime());
+    return await db.select().from(documents).orderBy(desc(documents.uploadDate));
   }
 
   async getDocumentsByCategory(category: string): Promise<Document[]> {
-    return Array.from(this.documents.values())
-      .filter(doc => doc.category === category)
-      .sort((a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime());
+    return await db.select().from(documents)
+      .where(eq(documents.category, category))
+      .orderBy(desc(documents.uploadDate));
   }
 
   async searchDocuments(query: string): Promise<Document[]> {
-    const lowercaseQuery = query.toLowerCase();
-    return Array.from(this.documents.values())
-      .filter(doc => 
-        doc.title.toLowerCase().includes(lowercaseQuery) ||
-        doc.description?.toLowerCase().includes(lowercaseQuery) ||
-        doc.category.toLowerCase().includes(lowercaseQuery)
+    return await db.select().from(documents)
+      .where(
+        or(
+          ilike(documents.title, `%${query}%`),
+          ilike(documents.description, `%${query}%`),
+          ilike(documents.category, `%${query}%`)
+        )
       )
-      .sort((a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime());
+      .orderBy(desc(documents.uploadDate));
   }
 
   async createDocument(insertDocument: InsertDocument): Promise<Document> {
-    const id = randomUUID();
-    const document: Document = { 
-      ...insertDocument, 
-      id,
-      uploadDate: new Date(),
-      isFavorite: insertDocument.isFavorite || false
-    };
-    this.documents.set(id, document);
+    const [document] = await db
+      .insert(documents)
+      .values(insertDocument)
+      .returning();
     return document;
   }
 
   async toggleFavorite(id: string): Promise<boolean> {
-    const document = this.documents.get(id);
+    const document = await this.getDocument(id);
     if (!document) return false;
     
-    const updatedDocument = { ...document, isFavorite: !document.isFavorite };
-    this.documents.set(id, updatedDocument);
+    await db
+      .update(documents)
+      .set({ isFavorite: !document.isFavorite })
+      .where(eq(documents.id, id));
+    
     return true;
   }
 
   async getFavoriteDocuments(): Promise<Document[]> {
-    return Array.from(this.documents.values())
-      .filter(doc => doc.isFavorite)
-      .sort((a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime());
+    return await db.select().from(documents)
+      .where(eq(documents.isFavorite, true))
+      .orderBy(desc(documents.uploadDate));
   }
 
   async updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined> {
-    const document = this.documents.get(id);
-    if (!document) return undefined;
+    const [updatedDocument] = await db
+      .update(documents)
+      .set(updates)
+      .where(eq(documents.id, id))
+      .returning();
     
-    const updatedDocument = { ...document, ...updates };
-    this.documents.set(id, updatedDocument);
-    return updatedDocument;
+    return updatedDocument || undefined;
   }
 
   async deleteDocument(id: string): Promise<boolean> {
-    return this.documents.delete(id);
+    const result = await db.delete(documents).where(eq(documents.id, id));
+    return result.rowCount !== undefined && result.rowCount > 0;
   }
 
   async getDocumentStats(): Promise<{
@@ -98,23 +95,26 @@ export class MemStorage implements IStorage {
     totalSize: number;
     categoryCounts: Record<string, number>;
     recentUploads: number;
+    favoriteCount: number;
   }> {
-    const documents = Array.from(this.documents.values());
-    const totalDocuments = documents.length;
-    const totalSize = documents.reduce((sum, doc) => sum + doc.fileSize, 0);
+    // Get all documents for calculations
+    const allDocuments = await db.select().from(documents);
+    
+    const totalDocuments = allDocuments.length;
+    const totalSize = allDocuments.reduce((sum, doc) => sum + doc.fileSize, 0);
     
     const categoryCounts: Record<string, number> = {};
-    documents.forEach(doc => {
+    allDocuments.forEach(doc => {
       categoryCounts[doc.category] = (categoryCounts[doc.category] || 0) + 1;
     });
 
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const recentUploads = documents.filter(doc => 
+    const recentUploads = allDocuments.filter(doc => 
       new Date(doc.uploadDate) > sevenDaysAgo
     ).length;
 
-    const favoriteCount = documents.filter(doc => doc.isFavorite).length;
+    const favoriteCount = allDocuments.filter(doc => doc.isFavorite).length;
 
     return {
       totalDocuments,
@@ -126,4 +126,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -12,20 +12,17 @@ export const documents = pgTable("documents", {
   filePath: text("file_path").notNull(),
   fileSize: integer("file_size").notNull(),
   fileType: text("file_type").notNull(),
+  isFavorite: boolean("is_favorite").default(false).notNull(),
   uploadDate: timestamp("upload_date").defaultNow().notNull(),
 });
 
 export const insertDocumentSchema = createInsertSchema(documents).omit({
   id: true,
   uploadDate: true,
-}).extend({
-  isFavorite: z.boolean().default(false),
 });
 
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
-export type Document = typeof documents.$inferSelect & {
-  isFavorite?: boolean;
-};
+export type Document = typeof documents.$inferSelect;
 
 export const categories = [
   "legal",

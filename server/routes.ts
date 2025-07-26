@@ -57,6 +57,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get document statistics (must come before :id route)
+  app.get("/api/documents/stats", async (req, res) => {
+    try {
+      const stats = await storage.getDocumentStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch statistics" });
+    }
+  });
+
+  // Get favorite documents (must come before :id route)
+  app.get("/api/documents/favorites", async (req, res) => {
+    try {
+      const favoriteDocuments = await storage.getFavoriteDocuments();
+      res.json(favoriteDocuments);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch favorite documents" });
+    }
+  });
+
   // Get document by ID
   app.get("/api/documents/:id", async (req, res) => {
     try {
@@ -164,16 +184,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get favorite documents
-  app.get("/api/documents/favorites", async (req, res) => {
-    try {
-      const favoriteDocuments = await storage.getFavoriteDocuments();
-      res.json(favoriteDocuments);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch favorite documents" });
-    }
-  });
-
   // Update document
   app.patch("/api/documents/:id", async (req, res) => {
     try {
@@ -188,16 +198,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (error) {
       res.status(500).json({ message: "Failed to update document" });
-    }
-  });
-
-  // Get document statistics
-  app.get("/api/documents/stats", async (req, res) => {
-    try {
-      const stats = await storage.getDocumentStats();
-      res.json(stats);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch statistics" });
     }
   });
 
