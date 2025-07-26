@@ -8,11 +8,15 @@ export interface IStorage {
   searchDocuments(query: string): Promise<Document[]>;
   createDocument(document: InsertDocument): Promise<Document>;
   deleteDocument(id: string): Promise<boolean>;
+  toggleFavorite(id: string): Promise<boolean>;
+  getFavoriteDocuments(): Promise<Document[]>;
+  updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined>;
   getDocumentStats(): Promise<{
     totalDocuments: number;
     totalSize: number;
     categoryCounts: Record<string, number>;
     recentUploads: number;
+    favoriteCount: number;
   }>;
 }
 
@@ -54,10 +58,35 @@ export class MemStorage implements IStorage {
     const document: Document = { 
       ...insertDocument, 
       id,
-      uploadDate: new Date()
+      uploadDate: new Date(),
+      isFavorite: insertDocument.isFavorite || false
     };
     this.documents.set(id, document);
     return document;
+  }
+
+  async toggleFavorite(id: string): Promise<boolean> {
+    const document = this.documents.get(id);
+    if (!document) return false;
+    
+    const updatedDocument = { ...document, isFavorite: !document.isFavorite };
+    this.documents.set(id, updatedDocument);
+    return true;
+  }
+
+  async getFavoriteDocuments(): Promise<Document[]> {
+    return Array.from(this.documents.values())
+      .filter(doc => doc.isFavorite)
+      .sort((a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime());
+  }
+
+  async updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined> {
+    const document = this.documents.get(id);
+    if (!document) return undefined;
+    
+    const updatedDocument = { ...document, ...updates };
+    this.documents.set(id, updatedDocument);
+    return updatedDocument;
   }
 
   async deleteDocument(id: string): Promise<boolean> {
@@ -85,11 +114,14 @@ export class MemStorage implements IStorage {
       new Date(doc.uploadDate) > sevenDaysAgo
     ).length;
 
+    const favoriteCount = documents.filter(doc => doc.isFavorite).length;
+
     return {
       totalDocuments,
       totalSize,
       categoryCounts,
-      recentUploads
+      recentUploads,
+      favoriteCount
     };
   }
 }

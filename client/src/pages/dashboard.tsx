@@ -1,23 +1,19 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Sidebar } from "@/components/sidebar";
+import { TopNavigation } from "@/components/top-navigation";
+import { UploadSection } from "@/components/upload-section";
 import { DocumentCard } from "@/components/document-card";
 import { UploadModal } from "@/components/upload-modal";
 import { DocumentPreviewModal } from "@/components/document-preview-modal";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
-  Search, 
-  Upload, 
   FileText, 
-  HardDrive, 
-  TrendingUp, 
-  Bot,
-  Grid3X3,
-  List,
-  CloudUpload
+  Star,
+  Clock,
+  TrendingUp,
+  Filter
 } from "lucide-react";
 import type { Document } from "@shared/schema";
 
@@ -28,16 +24,24 @@ export default function Dashboard() {
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState("date");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Fetch documents with search and category filters
   const { data: documents = [], isLoading: documentsLoading, refetch: refetchDocuments } = useQuery<Document[]>({
     queryKey: ['/api/documents', selectedCategory, searchQuery],
     queryFn: async () => {
-      const params = new URLSearchParams();
-      if (selectedCategory) params.append('category', selectedCategory);
-      if (searchQuery) params.append('search', searchQuery);
+      let url = '/api/documents';
       
-      const response = await fetch(`/api/documents?${params}`);
+      if (selectedCategory === 'favorites') {
+        url = '/api/documents/favorites';
+      } else {
+        const params = new URLSearchParams();
+        if (selectedCategory) params.append('category', selectedCategory);
+        if (searchQuery) params.append('search', searchQuery);
+        url = `/api/documents?${params}`;
+      }
+      
+      const response = await fetch(url);
       if (!response.ok) throw new Error('Failed to fetch documents');
       return response.json();
     }
@@ -60,6 +64,11 @@ export default function Dashboard() {
   const handleUploadSuccess = () => {
     setIsUploadModalOpen(false);
     refetchDocuments();
+  };
+
+  const handleEditDocument = (document: Document) => {
+    // For now, just open the preview modal. Later we can add an edit modal
+    setSelectedDocument(document);
   };
 
   // Format file size
@@ -85,274 +94,161 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen flex bg-neutral-50">
-      <Sidebar 
+    <div className="min-h-screen bg-gray-50">
+      {/* Top Navigation */}
+      <TopNavigation
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onUploadClick={() => setIsUploadModalOpen(true)}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
         selectedCategory={selectedCategory}
         onCategorySelect={setSelectedCategory}
+        onMobileMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         stats={stats}
       />
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        {/* Header */}
-        <header className="bg-white shadow-sm border-b border-neutral-200 px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold text-neutral-900">Document Dashboard</h2>
-              <p className="text-neutral-700 mt-1">Manage and organize your company documents</p>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="relative">
-                <Input
-                  type="text"
-                  placeholder="Search documents..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-80 pl-10"
-                />
-                <Search className="absolute left-3 top-3 h-4 w-4 text-neutral-400" />
-              </div>
-              <Button 
-                onClick={() => setIsUploadModalOpen(true)}
-                className="bg-primary-blue hover:bg-primary-blue-dark text-white"
-              >
-                <Upload className="w-4 h-4 mr-2" />
-                Upload Document
-              </Button>
-            </div>
-          </div>
-        </header>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Upload Section */}
+        {!selectedCategory && (
+          <UploadSection onUploadClick={() => setIsUploadModalOpen(true)} />
+        )}
 
-        {/* Dashboard Content */}
-        <div className="p-8">
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        {/* Stats Overview */}
+        {!selectedCategory && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-neutral-700 text-sm font-medium">Total Documents</p>
-                    <p className="text-3xl font-bold text-neutral-900 mt-2">
-                      {stats?.totalDocuments || 0}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-primary-blue/10 rounded-lg flex items-center justify-center">
-                    <FileText className="text-primary-blue text-xl" />
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center text-sm">
-                  <span className="text-green-600">+{stats?.recentUploads || 0}</span>
-                  <span className="text-neutral-700 ml-2">recent uploads</span>
-                </div>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Documents</CardTitle>
+                <FileText className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stats?.totalDocuments || 0}</div>
+                <p className="text-xs text-muted-foreground">
+                  +{stats?.recentUploads || 0} from last week
+                </p>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-neutral-700 text-sm font-medium">Storage Used</p>
-                    <p className="text-3xl font-bold text-neutral-900 mt-2">
-                      {formatFileSize(stats?.totalSize || 0)}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <HardDrive className="text-blue-600 text-xl" />
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <div className="bg-neutral-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-600 rounded-full h-2" 
-                      style={{ width: `${Math.min((stats?.totalSize || 0) / (5 * 1024 * 1024 * 1024) * 100, 100)}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-neutral-700 mt-2">
-                    {Math.round((stats?.totalSize || 0) / (5 * 1024 * 1024 * 1024) * 100)}% of 5 GB used
-                  </p>
-                </div>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Favorites</CardTitle>
+                <Star className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stats?.favoriteCount || 0}</div>
+                <p className="text-xs text-muted-foreground">
+                  Starred documents
+                </p>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-neutral-700 text-sm font-medium">Recent Uploads</p>
-                    <p className="text-3xl font-bold text-neutral-900 mt-2">
-                      {stats?.recentUploads || 0}
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                    <TrendingUp className="text-green-600 text-xl" />
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center text-sm">
-                  <span className="text-neutral-700">Last 7 days</span>
-                </div>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Recent Activity</CardTitle>
+                <Clock className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stats?.recentUploads || 0}</div>
+                <p className="text-xs text-muted-foreground">
+                  Uploads this week
+                </p>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-neutral-700 text-sm font-medium">AI Queries</p>
-                    <p className="text-3xl font-bold text-neutral-900 mt-2">--</p>
-                  </div>
-                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <Bot className="text-purple-600 text-xl" />
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center text-sm">
-                  <span className="text-neutral-400">Coming Soon</span>
-                </div>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Storage Used</CardTitle>
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{formatFileSize(stats?.totalSize || 0)}</div>
+                <p className="text-xs text-muted-foreground">
+                  {Math.round((stats?.totalSize || 0) / (5 * 1024 * 1024 * 1024) * 100)}% of 5 GB
+                </p>
               </CardContent>
             </Card>
           </div>
+        )}
 
-          {/* Quick Upload & Actions */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-            <div className="lg:col-span-2">
-              <Card>
-                <CardContent className="p-8">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-6">Quick Upload</h3>
-                  <div 
-                    className="border-2 border-dashed border-neutral-300 rounded-xl p-12 text-center hover:border-primary-blue transition-colors cursor-pointer"
-                    onClick={() => setIsUploadModalOpen(true)}
-                  >
-                    <div className="w-16 h-16 bg-primary-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <CloudUpload className="text-primary-blue text-2xl" />
-                    </div>
-                    <h4 className="text-lg font-medium text-neutral-900 mb-2">Drop files here or click to browse</h4>
-                    <p className="text-neutral-700 mb-4">Supports PDF, DOC, DOCX, TXT files up to 10MB</p>
-                    <Button className="bg-primary-blue hover:bg-primary-blue-dark text-white">
-                      Choose Files
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="space-y-6">
-              <Card>
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-4">Quick Actions</h3>
-                  <div className="space-y-3">
-                    <Button variant="outline" className="w-full justify-start" onClick={() => setSelectedCategory("")}>
-                      <List className="w-4 h-4 mr-3" />
-                      View All Documents
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start">
-                      <Search className="w-4 h-4 mr-3" />
-                      Advanced Search
-                    </Button>
-                    <Button variant="outline" className="w-full justify-start">
-                      <FileText className="w-4 h-4 mr-3" />
-                      Bulk Operations
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <div className="bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl p-6 text-white">
-                <div className="flex items-center mb-3">
-                  <Bot className="w-5 h-5 mr-2" />
-                  <h4 className="font-semibold">AI Assistant</h4>
-                </div>
-                <p className="text-purple-100 text-sm mb-4">Ask questions about your documents using AI-powered search.</p>
-                <Button className="bg-white text-purple-600 hover:bg-purple-50" disabled>
-                  Coming Soon
-                </Button>
+        {/* Documents Section */}
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0">
+              <div>
+                <CardTitle className="text-xl">
+                  {selectedCategory === 'favorites' ? 'Favorite Documents' :
+                   selectedCategory ? `${selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} Documents` : 
+                   'Recent Documents'}
+                </CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {selectedCategory === 'favorites' ? 'Your starred documents' :
+                   selectedCategory ? `All documents in ${selectedCategory} category` :
+                   'Recently uploaded documents'}
+                </p>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <Select value={sortBy} onValueChange={setSortBy}>
+                  <SelectTrigger className="w-40">
+                    <Filter className="w-4 h-4 mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="date">Sort by Date</SelectItem>
+                    <SelectItem value="name">Sort by Name</SelectItem>
+                    <SelectItem value="size">Sort by Size</SelectItem>
+                    <SelectItem value="category">Sort by Category</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
-          </div>
-
-          {/* Document List */}
-          <Card>
-            <div className="px-8 py-6 border-b border-neutral-200">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-neutral-900">
-                  {selectedCategory ? `${selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} Documents` : 'Recent Documents'}
-                </h3>
-                <div className="flex items-center space-x-4">
-                  <div className="flex items-center bg-neutral-100 rounded-lg p-1">
-                    <Button
-                      size="sm"
-                      variant={viewMode === "grid" ? "default" : "ghost"}
-                      onClick={() => setViewMode("grid")}
-                      className="px-3"
-                    >
-                      <Grid3X3 className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={viewMode === "list" ? "default" : "ghost"}
-                      onClick={() => setViewMode("list")}
-                      className="px-3"
-                    >
-                      <List className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-48">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="date">Sort by Date</SelectItem>
-                      <SelectItem value="name">Sort by Name</SelectItem>
-                      <SelectItem value="size">Sort by Size</SelectItem>
-                      <SelectItem value="category">Sort by Category</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+          </CardHeader>
+          <CardContent>
+            {documentsLoading ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                <p className="text-gray-500 mt-4">Loading documents...</p>
               </div>
-            </div>
-
-            <div className="p-8">
-              {documentsLoading ? (
-                <div className="text-center py-12">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-blue mx-auto"></div>
-                  <p className="text-neutral-700 mt-4">Loading documents...</p>
-                </div>
-              ) : documents.length === 0 ? (
-                <div className="text-center py-12">
-                  <FileText className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
-                  <h4 className="text-lg font-medium text-neutral-900 mb-2">No documents found</h4>
-                  <p className="text-neutral-700 mb-4">
-                    {searchQuery || selectedCategory 
-                      ? "Try adjusting your search or filters" 
-                      : "Upload your first document to get started"
-                    }
-                  </p>
+            ) : documents.length === 0 ? (
+              <div className="text-center py-12">
+                <FileText className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <h4 className="text-lg font-medium text-gray-900 mb-2">No documents found</h4>
+                <p className="text-gray-600 mb-4">
+                  {selectedCategory === 'favorites' ? "You haven't favorited any documents yet" :
+                   searchQuery || selectedCategory ? "Try adjusting your search or filters" : 
+                   "Upload your first document to get started"}
+                </p>
+                {!selectedCategory && (
                   <Button 
                     onClick={() => setIsUploadModalOpen(true)}
-                    className="bg-primary-blue hover:bg-primary-blue-dark text-white"
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
                   >
-                    <Upload className="w-4 h-4 mr-2" />
                     Upload Document
                   </Button>
-                </div>
-              ) : (
-                <div className={viewMode === "grid" 
-                  ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
-                  : "space-y-4"
-                }>
-                  {documents.map((document) => (
-                    <DocumentCard
-                      key={document.id}
-                      document={document}
-                      viewMode={viewMode}
-                      onClick={() => handleDocumentClick(document)}
-                      formatFileSize={formatFileSize}
-                      formatDate={formatDate}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
+                )}
+              </div>
+            ) : (
+              <div className={viewMode === "grid" 
+                ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" 
+                : "space-y-3"
+              }>
+                {documents.map((document) => (
+                  <DocumentCard
+                    key={document.id}
+                    document={document}
+                    viewMode={viewMode}
+                    onClick={() => handleDocumentClick(document)}
+                    formatFileSize={formatFileSize}
+                    formatDate={formatDate}
+                    onEdit={handleEditDocument}
+                  />
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </main>
 
       {/* Modals */}

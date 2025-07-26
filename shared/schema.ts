@@ -18,10 +18,14 @@ export const documents = pgTable("documents", {
 export const insertDocumentSchema = createInsertSchema(documents).omit({
   id: true,
   uploadDate: true,
+}).extend({
+  isFavorite: z.boolean().default(false),
 });
 
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
-export type Document = typeof documents.$inferSelect;
+export type Document = typeof documents.$inferSelect & {
+  isFavorite?: boolean;
+};
 
 export const categories = [
   "legal",

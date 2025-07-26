@@ -1,0 +1,5 @@
+Font I used:
+
+Inter: https://fonts.google.com/specimen/Inter
+Instrument Sans: https://fonts.google.com/specimen/Instrument+Sans
+SF Pro: https://font.download/font/sf-pro-display

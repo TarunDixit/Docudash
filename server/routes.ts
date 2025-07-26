@@ -149,6 +149,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Toggle favorite status
+  app.patch("/api/documents/:id/favorite", async (req, res) => {
+    try {
+      const success = await storage.toggleFavorite(req.params.id);
+      if (success) {
+        const document = await storage.getDocument(req.params.id);
+        res.json(document);
+      } else {
+        res.status(404).json({ message: "Document not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update favorite status" });
+    }
+  });
+
+  // Get favorite documents
+  app.get("/api/documents/favorites", async (req, res) => {
+    try {
+      const favoriteDocuments = await storage.getFavoriteDocuments();
+      res.json(favoriteDocuments);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch favorite documents" });
+    }
+  });
+
+  // Update document
+  app.patch("/api/documents/:id", async (req, res) => {
+    try {
+      const { title, description, category } = req.body;
+      const updates = { title, description, category };
+      
+      const updatedDocument = await storage.updateDocument(req.params.id, updates);
+      if (updatedDocument) {
+        res.json(updatedDocument);
+      } else {
+        res.status(404).json({ message: "Document not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update document" });
+    }
+  });
+
   // Get document statistics
   app.get("/api/documents/stats", async (req, res) => {
     try {
