@@ -5,6 +5,10 @@ import { UploadSection } from "@/components/upload-section";
 import { DocumentCard } from "@/components/document-card";
 import { UploadModal } from "@/components/upload-modal";
 import { DocumentPreviewModal } from "@/components/document-preview-modal";
+import { UpdateDocumentModal } from "@/components/update-document-modal";
+import { StaffManagementModal } from "@/components/staff-management-modal";
+import { ShareControlModal } from "@/components/share-control-modal";
+import { ShareActivityModal } from "@/components/share-activity-modal";
 import { AskAIModal } from "@/components/ask-ai-modal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,7 +18,9 @@ import {
   Star,
   Clock,
   TrendingUp,
-  Filter
+  Filter,
+  Grid3X3,
+  List
 } from "lucide-react";
 import type { Document } from "@shared/schema";
 
@@ -23,7 +29,12 @@ export default function Dashboard() {
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isAskAIModalOpen, setIsAskAIModalOpen] = useState(false);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isStaffManagementOpen, setIsStaffManagementOpen] = useState(false);
+  const [isShareControlOpen, setIsShareControlOpen] = useState(false);
+  const [isShareActivityOpen, setIsShareActivityOpen] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
+  const [documentToUpdate, setDocumentToUpdate] = useState<Document | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState("date");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -69,8 +80,13 @@ export default function Dashboard() {
   };
 
   const handleEditDocument = (document: Document) => {
-    // For now, just open the preview modal. Later we can add an edit modal
-    setSelectedDocument(document);
+    setDocumentToUpdate(document);
+    setIsUpdateModalOpen(true);
+  };
+  
+  const handleUpdateSuccess = () => {
+    refetchDocuments();
+    refetchStats();
   };
 
   // Format file size
@@ -103,16 +119,72 @@ export default function Dashboard() {
         onSearchChange={setSearchQuery}
         onUploadClick={() => setIsUploadModalOpen(true)}
         onAskAIClick={() => setIsAskAIModalOpen(true)}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        selectedCategory={selectedCategory}
-        onCategorySelect={setSelectedCategory}
-        onMobileMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        stats={stats}
+        onStaffManagementClick={() => setIsStaffManagementOpen(true)}
+        onShareControlClick={() => setIsShareControlOpen(true)}
+        onShareActivityClick={() => setIsShareActivityOpen(true)}
       />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Filter and View Controls */}
+        <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+          <div className="flex flex-wrap gap-2">
+            {["", "legal", "hiring", "financial", "contracts", "policies", "favorites"].map((category) => (
+              <Button
+                key={category}
+                variant={selectedCategory === category ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory(category)}
+                className={selectedCategory === category 
+                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900" 
+                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
+                }
+              >
+                {category === "" ? "All Documents" : 
+                 category === "favorites" ? "Favorites" :
+                 category.charAt(0).toUpperCase() + category.slice(1)}
+              </Button>
+            ))}
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-40">
+                <Filter className="w-4 h-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="date">Sort by Date</SelectItem>
+                <SelectItem value="name">Sort by Name</SelectItem>
+                <SelectItem value="size">Sort by Size</SelectItem>
+                <SelectItem value="category">Sort by Category</SelectItem>
+              </SelectContent>
+            </Select>
+            
+            <div className="flex border rounded-md bg-white dark:bg-neutral-800">
+              <Button
+                variant={viewMode === "grid" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setViewMode("grid")}
+                className={`rounded-r-none ${viewMode === "grid" 
+                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900" 
+                  : ""}`}
+              >
+                <Grid3X3 className="h-4 w-4" />
+              </Button>
+              <Button
+                variant={viewMode === "list" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setViewMode("list")}
+                className={`rounded-l-none ${viewMode === "list" 
+                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900" 
+                  : ""}`}
+              >
+                <List className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
         {/* Upload Section */}
         {!selectedCategory && (
           <UploadSection onUploadClick={() => setIsUploadModalOpen(true)} />
@@ -265,6 +337,31 @@ export default function Dashboard() {
         document={selectedDocument}
         isOpen={!!selectedDocument}
         onClose={() => setSelectedDocument(null)}
+      />
+
+      <UpdateDocumentModal
+        document={documentToUpdate}
+        isOpen={isUpdateModalOpen}
+        onClose={() => {
+          setIsUpdateModalOpen(false);
+          setDocumentToUpdate(null);
+        }}
+        onSuccess={handleUpdateSuccess}
+      />
+
+      <StaffManagementModal
+        open={isStaffManagementOpen}
+        onOpenChange={setIsStaffManagementOpen}
+      />
+
+      <ShareControlModal
+        open={isShareControlOpen}
+        onOpenChange={setIsShareControlOpen}
+      />
+
+      <ShareActivityModal
+        open={isShareActivityOpen}
+        onOpenChange={setIsShareActivityOpen}
       />
 
       <AskAIModal

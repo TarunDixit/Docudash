@@ -9,6 +9,9 @@ This is a full-stack document management application built with React frontend, 
 Preferred communication style: Simple, everyday language.
 Design preference: Sleek monochrome/grayscale color scheme instead of colorful UI.
 AI Integration: "Ask AI" feature for future document intelligence capabilities.
+Navigation: Merged search and AI search into single search box with toggle.
+Profile-based navigation: Settings, sharing controls, and staff management in profile dropdown.
+Document management: Update/edit functionality for document metadata.
 
 ## System Architecture
 
@@ -38,6 +41,9 @@ AI Integration: "Ask AI" feature for future document intelligence capabilities.
 
 ### Database Schema
 - **Documents Table**: Stores document metadata including title, description, category, file information, and upload timestamps
+- **Staff Table**: Manages team members with roles (viewer, editor, admin) and contact information
+- **Document Shares Table**: Tracks which documents are shared with which staff members and their permissions
+- **Share Activity Table**: Logs staff interactions with shared documents (viewed, downloaded, edited)
 - **Categories**: Predefined document categories (legal, hiring, financial, contracts, policies, other)
 - **File Metadata**: Tracks file name, path, size, type, and upload date
 
@@ -45,16 +51,28 @@ AI Integration: "Ask AI" feature for future document intelligence capabilities.
 - `GET /api/documents` - List documents with optional category and search filters
 - `POST /api/documents` - Upload new document with metadata
 - `GET /api/documents/:id` - Get specific document details
+- `PATCH /api/documents/:id` - Update document metadata (title, description, category)
 - `GET /api/documents/:id/download` - Download document file
 - `DELETE /api/documents/:id` - Remove document
 - `GET /api/documents/stats` - Get document statistics and analytics
+- `GET /api/staff` - List all staff members
+- `POST /api/staff` - Add new staff member
+- `DELETE /api/staff/:id` - Remove staff member
+- `GET /api/document-shares` - List document sharing permissions
+- `POST /api/document-shares` - Share document with staff member
+- `DELETE /api/document-shares/:id` - Remove document sharing access
+- `GET /api/share-activity` - Get sharing activity logs
 
 ### Frontend Components
 - **Dashboard**: Main interface with document grid/list view, search, and filtering
-- **Top Navigation**: Horizontal navigation with search, upload, and "Ask AI" buttons
+- **Top Navigation**: Horizontal navigation with merged search/AI search and profile dropdown
 - **Upload Modal**: Document upload form with drag-and-drop support
-- **Document Cards**: Display document information with actions
+- **Update Document Modal**: Edit document metadata (title, description, category)
+- **Document Cards**: Display document information with edit/view actions
 - **Preview Modal**: Document details and download functionality
+- **Staff Management Modal**: Add/remove team members with role assignments
+- **Share Control Modal**: Manage document sharing permissions with staff
+- **Share Activity Modal**: View staff interactions with shared documents
 - **Ask AI Modal**: Coming soon modal showcasing future AI capabilities
 
 ### File Upload System
