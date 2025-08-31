@@ -116,9 +116,11 @@ export function TopNavigation({
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 
-                <DropdownMenuItem>
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Settings</span>
+                <DropdownMenuItem asChild>
+                  <a href="/profile" className="flex items-center">
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>My Profile</span>
+                  </a>
                 </DropdownMenuItem>
                 
                 <DropdownMenuSeparator />

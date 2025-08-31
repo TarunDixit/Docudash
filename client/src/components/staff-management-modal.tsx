@@ -41,16 +41,18 @@ export function StaffManagementModal({ open, onOpenChange }: StaffManagementModa
   // Add staff mutation
   const addStaffMutation = useMutation({
     mutationFn: async (data: typeof insertStaffSchema._type) => {
-      return apiRequest("/api/staff", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+  return apiRequest("POST", "/api/staff", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/staff"] });
       toast({
         title: "Success",
         description: "Staff member added successfully",
+      });
+      toast({
+        title: "Invitation sent",
+        description: "A mock invitation email has been sent to the staff member.",
+        variant: "default",
       });
       form.reset();
       setIsAddingStaff(false);
@@ -67,9 +69,7 @@ export function StaffManagementModal({ open, onOpenChange }: StaffManagementModa
   // Remove staff mutation
   const removeStaffMutation = useMutation({
     mutationFn: async (staffId: string) => {
-      return apiRequest(`/api/staff/${staffId}`, {
-        method: "DELETE",
-      });
+  return apiRequest("DELETE", `/api/staff/${staffId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/staff"] });

@@ -31,7 +31,9 @@ export const categories = [
   "financial",
   "contracts",
   "policies",
-  "other"
+  "images",
+  "other",
+  "uncategorise"
 ] as const;
 
 export type DocumentCategory = typeof categories[number];

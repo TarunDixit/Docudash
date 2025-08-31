@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Document Management Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#0078D4',
+                        'primary-dark': '#005A9E',
+                        'accent': '#00BCF2',
+                        'success': '#107C10',
+                        'warning': '#FF8C00',
+                        'error': '#D13438',
+                        'neutral-900': '#323130',
+                        'neutral-700': '#605E5C',
+                        'neutral-400': '#A19F9D',
+                        'neutral-50': '#F3F2F1'
+                    },
+                    fontFamily: {
+                        'system': ['Segoe UI', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-neutral-50 font-system">
+    <!-- @COMPONENT: Layout Wrapper -->
+    <div class="min-h-screen flex">
+        <!-- @COMPONENT: Sidebar Navigation -->
+        <aside class="w-64 bg-white shadow-lg border-r border-neutral-200 flex flex-col">
+            <!-- @COMPONENT: Logo/Brand Header -->
+            <div class="p-6 border-b border-neutral-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-folder-open text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-semibold text-neutral-900">DocuFlow</h1>
+                        <p class="text-xs text-neutral-700">Document Manager</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: Navigation Menu -->
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <a href="#" class="flex items-center px-4 py-3 text-primary bg-primary/10 rounded-lg font-medium" data-bind="activeRoute">
+                    <i class="fas fa-home w-5 mr-3"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-neutral-700 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors">
+                    <i class="fas fa-upload w-5 mr-3"></i>
+                    Upload Documents
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-neutral-700 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors">
+                    <i class="fas fa-search w-5 mr-3"></i>
+                    Search & Filter
+                </a>
+                
+                <!-- @COMPONENT: Document Categories -->
+                <div class="pt-6">
+                    <h3 class="px-4 text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3">Categories</h3>
+                    <div class="space-y-1">
+                        <a href="#" class="flex items-center justify-between px-4 py-2 text-neutral-700 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors" data-bind="legalDocs">
+                            <span class="flex items-center">
+                                <i class="fas fa-gavel w-4 mr-3 text-amber-600"></i>
+                                Legal Documents
+                            </span>
+                            <span class="text-xs bg-neutral-200 text-neutral-700 px-2 py-1 rounded-full" data-bind="legalCount">24</span>
+                        </a>
+                        <a href="#" class="flex items-center justify-between px-4 py-2 text-neutral-700 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors" data-bind="hiringDocs">
+                            <span class="flex items-center">
+                                <i class="fas fa-users w-4 mr-3 text-green-600"></i>
+                                Hiring Documents
+                            </span>
+                            <span class="text-xs bg-neutral-200 text-neutral-700 px-2 py-1 rounded-full" data-bind="hiringCount">18</span>
+                        </a>
+                        <a href="#" class="flex items-center justify-between px-4 py-2 text-neutral-700 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors" data-bind="financialDocs">
+                            <span class="flex items-center">
+                                <i class="fas fa-chart-line w-4 mr-3 text-blue-600"></i>
+                                Financial Documents
+                            </span>
+                            <span class="text-xs bg-neutral-200 text-neutral-700 px-2 py-1 rounded-full" data-bind="financialCount">32</span>
+                        </a>
+                        <a href="#" class="flex items-center justify-between px-4 py-2 text-neutral-700 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors" data-bind="contractsDocs">
+                            <span class="flex items-center">
+                                <i class="fas fa-handshake w-4 mr-3 text-purple-600"></i>
+                                Contracts
+                            </span>
+                            <span class="text-xs bg-neutral-200 text-neutral-700 px-2 py-1 rounded-full" data-bind="contractsCount">15</span>
+                        </a>
+                        <a href="#" class="flex items-center justify-between px-4 py-2 text-neutral-700 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors" data-bind="policiesDocs">
+                            <span class="flex items-center">
+                                <i class="fas fa-shield-alt w-4 mr-3 text-red-600"></i>
+                                Policies
+                            </span>
+                            <span class="text-xs bg-neutral-200 text-neutral-700 px-2 py-1 rounded-full" data-bind="policiesCount">12</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- @COMPONENT: User Profile Section -->
+            <div class="p-4 border-t border-neutral-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-neutral-900" data-bind="userName">John Smith</p>
+                        <p class="text-xs text-neutral-700" data-bind="userRole">Admin</p>
+                    </div>
+                    <button class="text-neutral-400 hover:text-neutral-700">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar Navigation -->
+
+        <!-- @COMPONENT: Main Content Area -->
+        <main class="flex-1 overflow-auto">
+            <!-- @COMPONENT: Top Header Bar -->
+            <header class="bg-white shadow-sm border-b border-neutral-200 px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-semibold text-neutral-900">Document Dashboard</h2>
+                        <p class="text-neutral-700 mt-1">Manage and organize your company documents</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- @COMPONENT: Search Bar -->
+                        <div class="relative">
+                            <input type="text" placeholder="Search documents..." class="w-80 pl-10 pr-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" data-bind="searchQuery">
+                            <i class="fas fa-search absolute left-3 top-3 text-neutral-400"></i>
+                        </div>
+                        <!-- @COMPONENT: Upload Button -->
+                        <button class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-primary-dark transition-colors flex items-center space-x-2" data-event="click:openUploadModal">
+                            <i class="fas fa-plus"></i>
+                            <span>Upload Document</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Top Header Bar -->
+
+            <!-- @COMPONENT: Dashboard Content -->
+            <div class="p-8">
+                <!-- @COMPONENT: Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-neutral-700 text-sm font-medium">Total Documents</p>
+                                <p class="text-3xl font-bold text-neutral-900 mt-2" data-bind="totalDocs">101</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-file-alt text-primary text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-success">+12%</span>
+                            <span class="text-neutral-700 ml-2">from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-neutral-700 text-sm font-medium">Storage Used</p>
+                                <p class="text-3xl font-bold text-neutral-900 mt-2" data-bind="storageUsed">2.4 GB</p>
+                            </div>
+                            <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-hdd text-accent text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="bg-neutral-200 rounded-full h-2">
+                                <div class="bg-accent rounded-full h-2" style="width: 48%"></div>
+                            </div>
+                            <p class="text-xs text-neutral-700 mt-2">48% of 5 GB used</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-neutral-700 text-sm font-medium">Recent Uploads</p>
+                                <p class="text-3xl font-bold text-neutral-900 mt-2" data-bind="recentUploads">8</p>
+                            </div>
+                            <div class="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-upload text-success text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-neutral-700">Last 7 days</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-neutral-700 text-sm font-medium">AI Queries</p>
+                                <p class="text-3xl font-bold text-neutral-900 mt-2" data-bind="aiQueries">--</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-robot text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-neutral-400">Coming Soon</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: Stats Cards -->
+
+                <!-- @COMPONENT: Quick Actions & Upload Area -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                    <!-- @COMPONENT: Quick Upload Zone -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-8">
+                            <h3 class="text-lg font-semibold text-neutral-900 mb-6">Quick Upload</h3>
+                            <!-- @FUNCTIONALITY: Drag and drop file upload with support for PDF, DOC, DOCX, TXT -->
+                            <div class="border-2 border-dashed border-neutral-300 rounded-xl p-12 text-center hover:border-primary transition-colors" id="dropzone" data-implementation="Implement drag-and-drop file upload">
+                                <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-cloud-upload-alt text-primary text-2xl"></i>
+                                </div>
+                                <h4 class="text-lg font-medium text-neutral-900 mb-2">Drop files here or click to browse</h4>
+                                <p class="text-neutral-700 mb-4">Supports PDF, DOC, DOCX, TXT files up to 10MB</p>
+                                <button class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-primary-dark transition-colors" data-event="click:openFilePicker">
+                                    Choose Files
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- @COMPONENT: Quick Actions -->
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                            <h3 class="text-lg font-semibold text-neutral-900 mb-4">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button class="w-full flex items-center px-4 py-3 text-left border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors" data-event="click:viewAllDocuments">
+                                    <i class="fas fa-list mr-3 text-primary"></i>
+                                    <span>View All Documents</span>
+                                </button>
+                                <button class="w-full flex items-center px-4 py-3 text-left border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors" data-event="click:advancedSearch">
+                                    <i class="fas fa-search-plus mr-3 text-primary"></i>
+                                    <span>Advanced Search</span>
+                                </button>
+                                <button class="w-full flex items-center px-4 py-3 text-left border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors" data-event="click:bulkOperations">
+                                    <i class="fas fa-tasks mr-3 text-primary"></i>
+                                    <span>Bulk Operations</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl p-6 text-white">
+                            <div class="flex items-center mb-3">
+                                <i class="fas fa-magic mr-2"></i>
+                                <h4 class="font-semibold">AI Assistant</h4>
+                            </div>
+                            <p class="text-purple-100 text-sm mb-4">Ask questions about your documents using AI-powered search.</p>
+                            <button class="bg-white text-purple-600 px-4 py-2 rounded-lg font-medium hover:bg-purple-50 transition-colors opacity-50 cursor-not-allowed" disabled>
+                                Coming Soon
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: Quick Actions & Upload Area -->
+
+                <!-- @COMPONENT: Recent Documents -->
+                <div class="bg-white rounded-xl shadow-sm border border-neutral-200">
+                    <div class="px-8 py-6 border-b border-neutral-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-neutral-900">Recent Documents</h3>
+                            <div class="flex items-center space-x-4">
+                                <!-- @COMPONENT: View Toggle -->
+                                <div class="flex items-center bg-neutral-100 rounded-lg p-1">
+                                    <button class="px-3 py-1 rounded-md bg-white shadow-sm text-primary text-sm font-medium" data-bind="viewMode:grid">
+                                        <i class="fas fa-th-large"></i>
+                                    </button>
+                                    <button class="px-3 py-1 rounded-md text-neutral-700 hover:text-primary text-sm" data-bind="viewMode:list" data-event="click:switchToList">
+                                        <i class="fas fa-list"></i>
+                                    </button>
+                                </div>
+                                <!-- @COMPONENT: Sort Dropdown -->
+                                <select class="border border-neutral-300 rounded-lg px-3 py-2 text-sm" data-bind="sortBy">
+                                    <option>Sort by Date</option>
+                                    <option>Sort by Name</option>
+                                    <option>Sort by Size</option>
+                                    <option>Sort by Category</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- @COMPONENT: Document Grid -->
+                    <div class="p-8">
+                        <!-- @MAP: recentDocuments.map(document => ( -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-implementation="Map through documents array">
+                            <!-- Document Card 1 -->
+                            <div class="border border-neutral-200 rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bind="document" data-event="click:openDocument">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-pdf text-red-600"></i>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:downloadDocument" data-mock="true">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:shareDocument" data-mock="true">
+                                            <i class="fas fa-share"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-neutral-900 mb-2 truncate" data-bind="document.title" data-mock="true">Employment Contract Template</h4>
+                                <p class="text-sm text-neutral-700 mb-3" data-bind="document.category" data-mock="true">Legal Documents</p>
+                                <div class="flex items-center justify-between text-xs text-neutral-500">
+                                    <span data-bind="document.size" data-mock="true">2.4 MB</span>
+                                    <span data-bind="document.uploadDate" data-mock="true">2 days ago</span>
+                                </div>
+                            </div>
+
+                            <!-- Document Card 2 -->
+                            <div class="border border-neutral-200 rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bind="document" data-event="click:openDocument">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-word text-blue-600"></i>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:downloadDocument" data-mock="true">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:shareDocument" data-mock="true">
+                                            <i class="fas fa-share"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-neutral-900 mb-2 truncate" data-bind="document.title" data-mock="true">Q3 Financial Report</h4>
+                                <p class="text-sm text-neutral-700 mb-3" data-bind="document.category" data-mock="true">Financial Documents</p>
+                                <div class="flex items-center justify-between text-xs text-neutral-500">
+                                    <span data-bind="document.size" data-mock="true">1.2 MB</span>
+                                    <span data-bind="document.uploadDate" data-mock="true">1 week ago</span>
+                                </div>
+                            </div>
+
+                            <!-- Document Card 3 -->
+                            <div class="border border-neutral-200 rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bind="document" data-event="click:openDocument">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-alt text-green-600"></i>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:downloadDocument" data-mock="true">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:shareDocument" data-mock="true">
+                                            <i class="fas fa-share"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-neutral-900 mb-2 truncate" data-bind="document.title" data-mock="true">Employee Handbook 2024</h4>
+                                <p class="text-sm text-neutral-700 mb-3" data-bind="document.category" data-mock="true">Policies</p>
+                                <div class="flex items-center justify-between text-xs text-neutral-500">
+                                    <span data-bind="document.size" data-mock="true">3.8 MB</span>
+                                    <span data-bind="document.uploadDate" data-mock="true">3 days ago</span>
+                                </div>
+                            </div>
+
+                            <!-- Document Card 4 -->
+                            <div class="border border-neutral-200 rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bind="document" data-event="click:openDocument">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-contract text-purple-600"></i>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:downloadDocument" data-mock="true">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:shareDocument" data-mock="true">
+                                            <i class="fas fa-share"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-neutral-900 mb-2 truncate" data-bind="document.title" data-mock="true">Vendor Agreement - TechCorp</h4>
+                                <p class="text-sm text-neutral-700 mb-3" data-bind="document.category" data-mock="true">Contracts</p>
+                                <div class="flex items-center justify-between text-xs text-neutral-500">
+                                    <span data-bind="document.size" data-mock="true">1.1 MB</span>
+                                    <span data-bind="document.uploadDate" data-mock="true">5 days ago</span>
+                                </div>
+                            </div>
+
+                            <!-- Document Card 5 -->
+                            <div class="border border-neutral-200 rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bind="document" data-event="click:openDocument">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-gavel text-amber-600"></i>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:downloadDocument" data-mock="true">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:shareDocument" data-mock="true">
+                                            <i class="fas fa-share"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-neutral-900 mb-2 truncate" data-bind="document.title" data-mock="true">Privacy Policy Draft</h4>
+                                <p class="text-sm text-neutral-700 mb-3" data-bind="document.category" data-mock="true">Legal Documents</p>
+                                <div class="flex items-center justify-between text-xs text-neutral-500">
+                                    <span data-bind="document.size" data-mock="true">856 KB</span>
+                                    <span data-bind="document.uploadDate" data-mock="true">1 week ago</span>
+                                </div>
+                            </div>
+
+                            <!-- Document Card 6 -->
+                            <div class="border border-neutral-200 rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bind="document" data-event="click:openDocument">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-users text-green-600"></i>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:downloadDocument" data-mock="true">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:shareDocument" data-mock="true">
+                                            <i class="fas fa-share"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-neutral-900 mb-2 truncate" data-bind="document.title" data-mock="true">Interview Assessment Form</h4>
+                                <p class="text-sm text-neutral-700 mb-3" data-bind="document.category" data-mock="true">Hiring Documents</p>
+                                <div class="flex items-center justify-between text-xs text-neutral-500">
+                                    <span data-bind="document.size" data-mock="true">524 KB</span>
+                                    <span data-bind="document.uploadDate" data-mock="true">4 days ago</span>
+                                </div>
+                            </div>
+
+                            <!-- Document Card 7 -->
+                            <div class="border border-neutral-200 rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bind="document" data-event="click:openDocument">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-chart-line text-blue-600"></i>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:downloadDocument" data-mock="true">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:shareDocument" data-mock="true">
+                                            <i class="fas fa-share"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-neutral-900 mb-2 truncate" data-bind="document.title" data-mock="true">Budget Forecast 2024</h4>
+                                <p class="text-sm text-neutral-700 mb-3" data-bind="document.category" data-mock="true">Financial Documents</p>
+                                <div class="flex items-center justify-between text-xs text-neutral-500">
+                                    <span data-bind="document.size" data-mock="true">2.1 MB</span>
+                                    <span data-bind="document.uploadDate" data-mock="true">6 days ago</span>
+                                </div>
+                            </div>
+
+                            <!-- Document Card 8 -->
+                            <div class="border border-neutral-200 rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer" data-bind="document" data-event="click:openDocument">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-pdf text-red-600"></i>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:downloadDocument" data-mock="true">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="text-neutral-400 hover:text-primary text-sm" data-event="click:shareDocument" data-mock="true">
+                                            <i class="fas fa-share"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-neutral-900 mb-2 truncate" data-bind="document.title" data-mock="true">NDA Template v2.1</h4>
+                                <p class="text-sm text-neutral-700 mb-3" data-bind="document.category" data-mock="true">Legal Documents</p>
+                                <div class="flex items-center justify-between text-xs text-neutral-500">
+                                    <span data-bind="document.size" data-mock="true">743 KB</span>
+                                    <span data-bind="document.uploadDate" data-mock="true">1 week ago</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+
+                        <!-- @COMPONENT: Load More Button -->
+                        <div class="text-center mt-8">
+                            <button class="bg-neutral-100 text-neutral-700 px-6 py-3 rounded-lg hover:bg-neutral-200 transition-colors" data-event="click:loadMoreDocuments">
+                                Load More Documents
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: Recent Documents -->
+            </div>
+            <!-- @END_COMPONENT: Dashboard Content -->
+        </main>
+        <!-- @END_COMPONENT: Main Content Area -->
+    </div>
+    <!-- @END_COMPONENT: Layout Wrapper -->
+
+    <!-- @COMPONENT: Upload Modal -->
+    <!-- @STATE: isUploadModalOpen:boolean = false -->
+    <div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4" data-bind="uploadModal.isOpen">
+        <div class="bg-white rounded-xl max-w-2xl w-full max-h-[80vh] overflow-auto">
+            <div class="p-6 border-b border-neutral-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold text-neutral-900">Upload Document</h3>
+                    <button class="text-neutral-400 hover:text-neutral-700" data-event="click:closeUploadModal">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <!-- @COMPONENT: File Upload Form -->
+                <form class="space-y-6" data-implementation="Handle file upload with metadata">
+                    <!-- @COMPONENT: File Drop Zone -->
+                    <div class="border-2 border-dashed border-neutral-300 rounded-xl p-8 text-center" data-implementation="Drag and drop functionality">
+                        <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-cloud-upload-alt text-primary text-2xl"></i>
+                        </div>
+                        <h4 class="text-lg font-medium text-neutral-900 mb-2">Drop files here or click to browse</h4>
+                        <p class="text-neutral-700 mb-4">Supports PDF, DOC, DOCX, TXT files up to 10MB</p>
+                        <input type="file" multiple accept=".pdf,.doc,.docx,.txt" class="hidden" id="fileInput" data-bind="uploadFiles">
+                        <button type="button" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-primary-dark transition-colors" onclick="document.getElementById('fileInput').click()">
+                            Choose Files
+                        </button>
+                    </div>
+
+                    <!-- @COMPONENT: Document Metadata -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-900 mb-2">Document Title</label>
+                            <input type="text" class="w-full border border-neutral-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Enter document title" data-bind="documentTitle">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-900 mb-2">Category</label>
+                            <select class="w-full border border-neutral-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" data-bind="documentCategory">
+                                <option value="">Select category</option>
+                                <option value="legal">Legal Documents</option>
+                                <option value="hiring">Hiring Documents</option>
+                                <option value="financial">Financial Documents</option>
+                                <option value="contracts">Contracts</option>
+                                <option value="policies">Policies</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-900 mb-2">Description</label>
+                        <textarea rows="3" class="w-full border border-neutral-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Optional description" data-bind="documentDescription"></textarea>
+                    </div>
+
+                    <!-- @COMPONENT: Upload Actions -->
+                    <div class="flex items-center justify-end space-x-4 pt-4">
+                        <button type="button" class="px-6 py-2 border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-50 transition-colors" data-event="click:closeUploadModal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-primary-dark transition-colors" data-event="submit:uploadDocument" data-implementation="Process file upload with validation">
+                            Upload Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Upload Modal -->
+
+    <!-- @COMPONENT: Document Preview Modal -->
+    <!-- @STATE: isPreviewModalOpen:boolean = false -->
+    <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4" data-bind="previewModal.isOpen">
+        <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-auto">
+            <div class="p-6 border-b border-neutral-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-semibold text-neutral-900" data-bind="selectedDocument.title" data-mock="true">Employment Contract Template</h3>
+                        <p class="text-neutral-700" data-bind="selectedDocument.category" data-mock="true">Legal Documents</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="text-neutral-700 hover:text-primary" data-event="click:downloadDocument" data-mock="true">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="text-neutral-700 hover:text-primary" data-event="click:shareDocument" data-mock="true">
+                            <i class="fas fa-share"></i>
+                        </button>
+                        <button class="text-neutral-400 hover:text-neutral-700" data-event="click:closePreviewModal">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <!-- @FUNCTIONALITY: Document preview area - implement PDF viewer, text display, etc. -->
+                <div class="bg-neutral-100 rounded-lg p-8 text-center" data-implementation="Implement document preview based on file type">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-file-alt text-primary text-2xl"></i>
+                    </div>
+                    <p class="text-neutral-700">Document preview will be displayed here</p>
+                    <p class="text-sm text-neutral-500 mt-2">Support for PDF, DOC, DOCX, and TXT files</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Document Preview Modal -->
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, and state management
+            
+            // Modal functionality for demonstration
+            const uploadModal = document.getElementById('uploadModal');
+            const previewModal = document.getElementById('previewModal');
+            
+            // Show upload modal
+            document.querySelector('[data-event="click:openUploadModal"]').addEventListener('click', function() {
+                uploadModal.classList.remove('hidden');
+            });
+            
+            // Close upload modal
+            document.querySelector('[data-event="click:closeUploadModal"]').addEventListener('click', function() {
+                uploadModal.classList.add('hidden');
+            });
+            
+            // Document click handlers
+            document.querySelectorAll('[data-event="click:openDocument"]').forEach(function(element) {
+                element.addEventListener('click', function() {
+                    previewModal.classList.remove('hidden');
+                });
+            });
+            
+            // Close preview modal
+            document.querySelector('[data-event="click:closePreviewModal"]').addEventListener('click', function() {
+                previewModal.classList.add('hidden');
+            });
+            
+            // Close modals when clicking outside
+            [uploadModal, previewModal].forEach(function(modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                    }
+                });
+            });
+            
+            // Drag and drop functionality placeholder
+            const dropzone = document.getElementById('dropzone');
+            dropzone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('border-primary');
+            });
+            
+            dropzone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('border-primary');
+            });
+            
+            dropzone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('border-primary');
+                // TODO: Handle dropped files
+                console.log('Files dropped:', e.dataTransfer.files);
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,20 +1,16 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+// The Replit‑specific runtime error modal plugin is not needed for local
+// development. It has been removed to eliminate the Replit dependency.
+// import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
 export default defineConfig({
+  // Only include the React plugin when building locally.  Replit‑specific
+  // plugins such as cartographer and runtime error overlays have been removed.
   plugins: [
     react(),
-    runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
-      ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer(),
-          ),
-        ]
-      : []),
+    // Additional Vite plugins can be added here if needed.
   ],
   resolve: {
     alias: {

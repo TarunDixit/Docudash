@@ -22,6 +22,7 @@ import {
   Grid3X3,
   List
 } from "lucide-react";
+import { Briefcase, Banknote, FileSignature, Shield, FolderMinus } from "lucide-react";
 import type { Document } from "@shared/schema";
 
 export default function Dashboard() {
@@ -86,7 +87,7 @@ export default function Dashboard() {
   
   const handleUpdateSuccess = () => {
     refetchDocuments();
-    refetchStats();
+  // refetchStats();
   };
 
   // Format file size
@@ -129,22 +130,34 @@ export default function Dashboard() {
         {/* Filter and View Controls */}
         <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
           <div className="flex flex-wrap gap-2">
-            {["", "legal", "hiring", "financial", "contracts", "policies", "favorites"].map((category) => (
-              <Button
-                key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category)}
-                className={selectedCategory === category 
-                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900" 
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-                }
-              >
-                {category === "" ? "All Documents" : 
-                 category === "favorites" ? "Favorites" :
-                 category.charAt(0).toUpperCase() + category.slice(1)}
-              </Button>
-            ))}
+            {["", "legal", "hiring", "financial", "contracts", "policies", "uncategorise", "favorites"].map((category) => {
+              let icon = null;
+              switch (category) {
+                case "legal": icon = <FileText className="mr-1 w-4 h-4" />; break;
+                case "hiring": icon = <Briefcase className="mr-1 w-4 h-4" />; break;
+                case "financial": icon = <Banknote className="mr-1 w-4 h-4" />; break;
+                case "contracts": icon = <FileSignature className="mr-1 w-4 h-4" />; break;
+                case "policies": icon = <Shield className="mr-1 w-4 h-4" />; break;
+                case "uncategorise": icon = <FolderMinus className="mr-1 w-4 h-4" />; break;
+                default: icon = null;
+              }
+              return (
+                <Button
+                  key={category}
+                  variant={selectedCategory === category ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedCategory(category)}
+                  className={selectedCategory === category 
+                    ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900" 
+                    : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
+                  }
+                >
+                  {category === "" ? "All Documents" : 
+                   category === "favorites" ? "Favorites" :
+                   <span className="flex items-center">{icon}{category.charAt(0).toUpperCase() + category.slice(1)}</span>}
+                </Button>
+              );
+            })}
           </div>
           
           <div className="flex items-center space-x-2">
